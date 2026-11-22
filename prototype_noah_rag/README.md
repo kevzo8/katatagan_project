@@ -117,7 +117,21 @@ in `config.env`) and opens the index read-only. Port 8790 avoids UPRI-NOAH's
 
 ## Design
 
-The UI uses a "liquid glass" look: translucent, blurred panels over a slowly drifting colour field, with light and dark mode following the system setting. On Apple devices it uses the system SF Pro font; elsewhere it uses **Inter** (SIL OFL), bundled in `static/fonts/` so nothing loads from a CDN. It respects *reduce transparency* (solid panels) and *reduce motion* (no drift).
+The UI follows `../KATATAGAN-DESIGN-SYSTEM.md`:
+
+- **Look:** warm paper canvas, solid white reading surfaces (answers, sources, city card), deep teal actions, and an amber coverage notice. Glass is used only on the outer shell; faint static contour lines sit outside the reading areas.
+- **Type and controls:** Inter (SIL OFL, bundled in `static/fonts/`), with 44 px touch targets. Light and dark mode follow the system setting.
+- **Mascots:** **Pati the Kalapati** (lead) and **Bapel the Bangkang Papel**, from `static/mascots/`. They appear in the brand mark, the welcome card, the answer avatar and the loading state. Switch between them in **Tester tools → Mascot (compare)**, or open the page with `?mascot=bapel`. The choice is remembered per browser.
+- **Bilingual interface:** an English/Filipino switch for the interface labels and suggested questions, using the design system's label table. Answers still follow the question's language.
+- **Separate destinations:** **Check current advisories** (PAGASA FloodCaster) and **Immediate danger? Call 911** sit outside the answers. The 911 action is a sample and must be reviewed by the DRRM reviewers before public use.
+- **Tester tools** (collapsible): mascot switch, AI-summary switch, personality and usage.
+
+**Not yet implemented from the design system:**
+
+- **View source page** buttons: no approved public PDF destination yet. Source cards show title, year (or "Year unavailable") and PDF page.
+- Detecting immediate danger and showing the call action *before* any chat answer.
+- A live advisories feed.
+- Starting with no city selected. Quezon City stays the default for the demo, as requested.
 
 ## Optional LLM Answer Layer
 

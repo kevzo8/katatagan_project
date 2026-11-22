@@ -79,7 +79,8 @@ def main() -> int:
 
     # 1. UI
     html = get_text("/")
-    check("1. GET / returns chat UI", "Katatagan RAG" in html and "Not an official NOAH product" in html)
+    check("1. GET / returns chat UI", "<h1>Katatagan</h1>" in html and "Not an official NOAH product" in html
+          and "/static/mascots/pati-icon.svg" in html and "/static/mascots/bapel-icon.svg" in html)
     check("   GET /api/health", request("/api/health").get("ok") is True)
 
     # 2. Locations
@@ -217,8 +218,8 @@ def main() -> int:
     # 10. UI shows LGU in header + scope panel (static check of the rendering code)
     check(
         "10. UI renders selected LGU in header and scope panel",
-        'title.textContent = "Katatagan document assistant · " + loc.lgu_full' in html
-        and 'escapeHtml(loc.lgu_full) + "</strong>' in html,
+        'title.innerHTML = escapeHtml(tr("searching")) + " <strong>" + escapeHtml(loc.lgu_full)' in html
+        and """'<span class="scope-city">' + escapeHtml(loc.lgu_full)""" in html,
     )
 
     # 11. Citations match source cards

@@ -21,3 +21,7 @@ prototype_noah_rag/data/
 *.pdf
 *.xlsx
 *.docx
+
+# Example API responses contain short excerpts of LGU document text.
+# Keep them out of the public repo until distribution rights are confirmed; share directly with integrators.
+prototype_noah_rag/examples/

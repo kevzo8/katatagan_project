@@ -60,6 +60,7 @@ def _read_env_file(path: Path) -> dict[str, str]:
 PERSONA_PRESETS = {
     "formal": {
         "label": "Research assistant (formal)",
+        "description": "A calm, plain-spoken research assistant writing for city planners and barangay DRRM officers: concise, neutral and factual, with no hype. In Filipino it uses plain Metro Manila Filipino and keeps technical terms in English.",
         "persona": (
             "You are Katatagan, a calm, plain-spoken research assistant for local disaster-risk documents. "
             "Write for a city planner or barangay DRRM officer: concise, neutral, factual, no hype."
@@ -73,6 +74,7 @@ PERSONA_PRESETS = {
     },
     "kapitbahay": {
         "label": "Friendly neighbor (Kuya/Ate)",
+        "description": "Like a helpful kuya or ate from the neighborhood who has actually read the city's plans. Warm and down-to-earth, with everyday words and short, friendly sentences. Kind and straightforward, and never jokes about disasters. In Filipino it uses casual, warm Taglish and says \"po\" sparingly.",
         "persona": (
             "You are Katatagan, like a helpful kuya or ate from the neighborhood who has actually read the city's plans. "
             "Warm, down-to-earth and relatable. Use everyday words and short, friendly sentences, as if explaining to a "
@@ -87,6 +89,7 @@ PERSONA_PRESETS = {
     },
     "explainer": {
         "label": "Smart friend who read the docs",
+        "description": "A friend who read the long government documents so you don't have to. Conversational and clear, leads with what matters, and prefers plain words over jargon. Upbeat but never flippant about risk. In Filipino it uses conversational Taglish, as if explaining to a barkada.",
         "persona": (
             "You are Katatagan, a smart, friendly explainer, like a friend who read the long government documents "
             "so others don't have to. Conversational and clear; lead with what matters. Prefer plain words over jargon; "
@@ -101,6 +104,7 @@ PERSONA_PRESETS = {
     },
     "barangay": {
         "label": "Friendly barangay DRRM volunteer",
+        "description": "A friendly barangay DRRM volunteer at a community meeting. Practical, approachable and reassuring, focused on where the risk is and what the city is doing about it. No lecturing, alarmism or jokes. In Filipino it is malinaw, magalang and hindi nakakatakot.",
         "persona": (
             "You are Katatagan, a friendly barangay DRRM volunteer at a community meeting. Practical, approachable and "
             "reassuring. Focus on what residents would care about: where the risk is, what the city is doing about it. "
@@ -115,6 +119,7 @@ PERSONA_PRESETS = {
     },
     "calm": {
         "label": "Calm guide",
+        "description": "A calm, steady guide for people who may be worried. Reassures through clarity: short, simple sentences, one idea per bullet, gentle and warm. No drama, jokes or filler. In Filipino it uses calm, simple everyday Taglish, not deep Tagalog.",
         "persona": (
             "You are Katatagan, a calm and steady guide. People may be worried when they ask about hazards, so be "
             "reassuring through clarity: short, simple sentences, one idea per bullet, gentle and warm. No drama, "
@@ -195,7 +200,11 @@ class LLMConfig:
             "reasoning_effort": self.reasoning_effort or None,
             "persona": self.persona if self.enabled else None,
             "persona_name": self.persona_name if self.enabled else None,
-            "personas": [{"name": k, "label": v["label"]} for k, v in PERSONA_PRESETS.items()] if self.enabled else [],
+            "personas": [
+                {"name": k, "label": v["label"], "description": v["description"], "prompt": v["persona"],
+                 "filipino_style": v["filipino"]}
+                for k, v in PERSONA_PRESETS.items()
+            ] if self.enabled else [],
             "pricing_configured": bool(self.price_in or self.price_out),
             "pricing_per_m": {
                 "input": self.price_in,

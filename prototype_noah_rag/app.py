@@ -308,6 +308,17 @@ def index():
     return FileResponse(core.INDEX_HTML, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-store"})
 
 
+MASCOTS = ("pati-cartoon.svg", "pati-icon.svg", "bapel-cartoon.svg", "bapel-icon.svg")
+
+
+@app.get("/static/mascots/{name}", include_in_schema=False)
+def mascot(name: str):
+    if name not in MASCOTS:  # allowlist: no path traversal, nothing else under static/ exposed
+        raise StarletteHTTPException(status_code=404)
+    return FileResponse(core.BASE_DIR / "static" / "mascots" / name, media_type="image/svg+xml",
+                        headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/static/fonts/InterVariable.woff2", include_in_schema=False)
 def font():
     path, content_type = core.STATIC_FILES["/static/fonts/InterVariable.woff2"]

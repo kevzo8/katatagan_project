@@ -35,6 +35,8 @@ INDEX_HTML = BASE_DIR / "static" / "index.html"
 STATIC_FILES = {
     "/static/fonts/InterVariable.woff2": (BASE_DIR / "static" / "fonts" / "InterVariable.woff2", "font/woff2"),
     "/api/openapi.json": (BASE_DIR / "static" / "openapi.json", "application/json; charset=utf-8"),
+    **{f"/static/mascots/{n}": (BASE_DIR / "static" / "mascots" / n, "image/svg+xml")
+       for n in ("pati-cartoon.svg", "pati-icon.svg", "bapel-cartoon.svg", "bapel-icon.svg")},
 }
 
 
