@@ -1,0 +1,23 @@
+# Allowlist: this repository is PUBLIC. Ignore everything at the top level,
+# then explicitly include what is safe to publish. New files stay private by default.
+/*
+!/.gitignore
+!/README.md
+!/CLAUDE-OPUS-PROTOTYPE-PROMPT.md
+!/PROTOTYPE-REPORT-AND-RUN-GUIDE.md
+!/prototype_noah_rag/
+
+# Never commit, even inside the prototype folder
+config.env
+.env
+*.env.local
+.venv/
+__pycache__/
+*.pyc
+prototype_noah_rag/data/
+*.db
+*.db-shm
+*.db-wal
+*.pdf
+*.xlsx
+*.docx

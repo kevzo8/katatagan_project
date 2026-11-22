@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Katatagan RAG</title>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    /* Inter (SIL OFL 1.1), bundled locally — see static/fonts/Inter-OFL-LICENSE.txt.
+       Apple devices use the system SF Pro via -apple-system first. */
+    @font-face {
+      font-family: "Inter Katatagan";
+      src: url("/static/fonts/InterVariable.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Katatagan", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Katatagan", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+      --ink: #0b1220;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --accent: #0d7d6c;
+      --accent-2: #14b8a6;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(13, 125, 108, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --info: #2457c5;
+      --info-soft: rgba(36, 87, 197, 0.11);
+
+      --bg: #eef3f6;
+      --blob-1: #7dd3c0;
+      --blob-2: #93c5fd;
+      --blob-3: #c4b5fd;
+      --blob-4: #fde68a;
+
+      --glass: rgba(255, 255, 255, 0.52);
+      --glass-strong: rgba(255, 255, 255, 0.72);
+      --glass-subtle: rgba(255, 255, 255, 0.34);
+      --glass-edge: rgba(255, 255, 255, 0.75);
+      --glass-edge-2: rgba(255, 255, 255, 0.18);
+      --hairline: rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 30px 80px -20px rgba(15, 23, 42, 0.25), 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 6px 18px -6px rgba(15, 23, 42, 0.18);
+      --blur: blur(28px) saturate(180%);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --ink: #f1f5f9;
+        --ink-2: #cbd5e1;
+        --muted: #94a3b8;
+        --accent: #2dd4bf;
+        --accent-2: #5eead4;
+        --accent-ink: #042f2a;
+        --accent-soft: rgba(45, 212, 191, 0.16);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+        --info: #93b4ff;
+        --info-soft: rgba(147, 180, 255, 0.14);
+        --bg: #070b14;
+        --blob-1: #0f766e;
+        --blob-2: #1d4ed8;
+        --blob-3: #6d28d9;
+        --blob-4: #b45309;
+        --glass: rgba(22, 28, 42, 0.52);
+        --glass-strong: rgba(30, 38, 56, 0.72);
+        --glass-subtle: rgba(255, 255, 255, 0.05);
+        --glass-edge: rgba(255, 255, 255, 0.16);
+        --glass-edge-2: rgba(255, 255, 255, 0.04);
+        --hairline: rgba(255, 255, 255, 0.08);
+        --shadow-lg: 0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+        --shadow-sm: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "cv11", "ss03";
+      overflow: hidden;
+    }
+
+    /* ---- Ambient colour field behind the glass ---- */
+    .ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .ambient i {
+      position: absolute; width: 52vmax; height: 52vmax; border-radius: 50%;
+      filter: blur(80px); opacity: 0.55; mix-blend-mode: normal;
+      animation: drift 38s ease-in-out infinite alternate;
+    }
+    .ambient i:nth-child(1) { background: var(--blob-1); top: -18vmax; left: -12vmax; }
+    .ambient i:nth-child(2) { background: var(--blob-2); top: -10vmax; right: -16vmax; animation-duration: 46s; }
+    .ambient i:nth-child(3) { background: var(--blob-3); bottom: -22vmax; right: 8vmax; animation-duration: 52s; opacity: 0.4; }
+    .ambient i:nth-child(4) { background: var(--blob-4); bottom: -24vmax; left: 6vmax; animation-duration: 60s; opacity: 0.3; }
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(4vmax, 3vmax, 0) scale(1.08); }
+      100% { transform: translate3d(-3vmax, 5vmax, 0) scale(0.96); }
+    }
+
+    /* ---- Glass material ---- */
+    .glass {
+      position: relative;
+      background: var(--glass);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-edge-2);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-edge-2);
+    }
+    /* Specular rim: a thin gradient border that catches the light at the top-left. */
+    .glass::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+      background: linear-gradient(140deg, var(--glass-edge), transparent 38%, transparent 62%, var(--glass-edge-2));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+    }
+
+    .app {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      max-width: 100vw;
+      gap: 16px;
+      height: 100vh;
+      padding: 16px;
+    }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      border-radius: var(--radius-xl);
+      padding: 26px 22px 22px;
+      display: flex; flex-direction: column; gap: 18px;
+      overflow-y: auto; scrollbar-width: thin;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 14px; flex: 0 0 auto;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, var(--accent-2), var(--accent));
+      box-shadow: 0 8px 20px -6px rgba(13, 125, 108, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .brand h1 {
+      margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 700;
+      letter-spacing: -0.028em; line-height: 1.1;
+    }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; letter-spacing: -0.005em; }
+
+    .field-label {
+      display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted); margin: 0 0 8px 4px;
+    }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; pointer-events: none;
+      border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+      transform: translateY(-70%) rotate(45deg);
+    }
+    select {
+      width: 100%; appearance: none; -webkit-appearance: none;
+      font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);
+      padding: 13px 40px 13px 16px; border-radius: var(--radius-md);
+      background: var(--glass-strong); border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-sm);
+      outline: none; cursor: pointer; transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    select:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    select option { color: #0b1220; background: #fff; }
+
+    .scope {
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      background: var(--glass-subtle);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 var(--glass-edge-2);
+      font-size: 13px; line-height: 1.55; color: var(--ink-2);
+    }
+    .scope strong { color: var(--ink); font-weight: 650; letter-spacing: -0.01em; }
+    .scope .warn { color: var(--warn); }
+    .scope ul { margin: 6px 0 0; padding-left: 16px; }
+    .scope li { margin: 3px 0; }
+
+    .toggle { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .toggle .track {
+      width: 46px; height: 28px; border-radius: 999px; flex: 0 0 auto; position: relative;
+      background: rgba(120, 120, 128, 0.32); transition: background 0.25s ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    .toggle .thumb {
+      position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
+      background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.12);
+      transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+    .toggle input:checked + .track { background: #34c759; }
+    .toggle input:checked + .track .thumb { transform: translateX(18px); }
+    .toggle input:focus-visible + .track { box-shadow: 0 0 0 4px var(--accent-soft); }
+    .toggle input:disabled + .track { opacity: 0.45; }
+    .toggle.disabled { cursor: not-allowed; color: var(--muted); }
+    .persona-field { margin-top: 14px; }
+    .persona-field select { font-size: 14px; padding: 11px 40px 11px 14px; }
+    .persona-field.off { opacity: 0.5; }
+    .engine { margin-top: 12px; color: var(--ink-2); font-size: 12.5px; line-height: 1.5; }
+    .engine strong { color: var(--ink); }
+    .usage { margin-top: 12px; font-size: 12px; color: var(--ink-2); }
+    .usage strong { color: var(--ink); font-weight: 600; }
+    .usage table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .usage td { padding: 3px 0; border-bottom: 1px solid var(--hairline); }
+    .usage tr:last-child td { border-bottom: 0; }
+    .usage td:last-child { text-align: right; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .side-note { margin-top: auto; font-size: 12px; line-height: 1.55; color: var(--muted); padding: 4px 4px 0; }
+    .side-note strong { color: var(--ink-2); font-weight: 600; }
+
+    /* ---- Main panel ---- */
+    .main {
+      border-radius: var(--radius-xl);
+      display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+    }
+    .topbar {
+      flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 20px 28px 18px; border-bottom: 1px solid var(--hairline);
+    }
+    .topbar h2 {
+      margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -0.024em;
+    }
+    .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 13px; letter-spacing: -0.005em; }
+    .pill {
+      font-size: 11.5px; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap;
+      color: var(--warn); background: var(--warn-soft);
+      border: 1px solid color-mix(in srgb, var(--warn) 22%, transparent);
+      padding: 6px 12px; border-radius: 999px;
+    }
+
+    .chat {
+      flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+      padding: 28px 28px 16px; scroll-behavior: smooth; scrollbar-width: thin;
+    }
+    .message {
+      max-width: 820px; margin: 0 auto 18px; display: flex; gap: 12px; align-items: flex-start;
+      animation: rise 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: none; } }
+    .message.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto;
+      display: grid; place-items: center; font-size: 11px; font-weight: 700; letter-spacing: -0.01em;
+      color: #fff; background: linear-gradient(145deg, var(--accent-2), var(--accent));
+      box-shadow: 0 4px 12px -4px rgba(13, 125, 108, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .message.user .avatar { background: linear-gradient(145deg, #94a3b8, #475569); box-shadow: var(--shadow-sm); }
+    .bubble {
+      min-width: 0; max-width: 100%;
+      padding: 16px 18px; border-radius: var(--radius-lg); border-top-left-radius: 8px;
+      background: var(--glass-strong); border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-edge);
+      line-height: 1.6; font-size: 14.5px; letter-spacing: -0.006em;
+    }
+    .message.user .bubble {
+      border-top-left-radius: var(--radius-lg); border-top-right-radius: 8px;
+      background: linear-gradient(145deg, var(--accent-2), var(--accent));
+      color: var(--accent-ink); border-color: transparent;
+      box-shadow: 0 10px 24px -10px rgba(13, 125, 108, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .message.user .bubble strong { color: inherit; }
+    .bubble p { margin: 0 0 10px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul { margin: 8px 0 12px; padding-left: 20px; }
+    .bubble li { margin: 7px 0; }
+    .bubble li::marker { color: var(--accent); }
+    .bubble strong { color: var(--ink); font-weight: 650; }
+    .bubble em { color: var(--muted); }
+    .bubble code { font-size: 11.5px; }
+    .cite {
+      display: inline-block; font-size: 10.5px; font-weight: 700; line-height: 1.5;
+      color: var(--accent); background: var(--accent-soft);
+      border-radius: 6px; padding: 0 6px; margin-left: 2px; vertical-align: 1px;
+    }
+
+    .mode {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: -0.003em;
+      border-radius: 999px; padding: 3px 10px; margin-bottom: 10px;
+      background: rgba(120, 120, 128, 0.12); color: var(--muted);
+    }
+    .mode::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+    .mode-generated { background: var(--info-soft); color: var(--info); }
+    .mode-extractive, .mode-inventory { background: var(--accent-soft); color: var(--accent); }
+    .mode-blocked, .mode-scope-refusal, .mode-out-of-scope, .mode-refusal { background: var(--warn-soft); color: var(--warn); }
+    .llm-note { font-size: 12.5px; color: var(--warn); margin-bottom: 10px; }
+
+    .sources { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+    .sources-title { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    details {
+      border-radius: var(--radius-md); padding: 10px 13px; margin: 8px 0;
+      background: var(--glass-subtle); border: 1px solid var(--hairline);
+      transition: background 0.2s;
+    }
+    details[open] { background: var(--glass); }
+    summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.45; letter-spacing: -0.008em; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 9px; vertical-align: 2px;
+      border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted);
+      transform: rotate(-45deg); transition: transform 0.2s;
+    }
+    details[open] > summary::before { transform: rotate(45deg); }
+    summary span { color: var(--muted); font-weight: 500; }
+    details p { margin: 9px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+    details.uncited { opacity: 0.72; }
+
+    details.run { margin-top: 14px; background: transparent; border-style: dashed; }
+    details.run summary { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .run-grid { margin-top: 12px; display: grid; gap: 14px; }
+    .run-grid h4 { margin: 0 0 5px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    .run-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .run-table td, .run-table th { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; color: var(--ink-2); }
+    .run-table th { font-weight: 600; color: var(--muted); font-size: 11px; }
+    .run-table td.num, .run-table th.num { text-align: right; }
+    .run-wrap { overflow-x: auto; }
+    .bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--hairline); margin: 4px 0 7px; }
+    .bar span { display: block; height: 100%; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); }
+    .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+    .typing { display: inline-flex; gap: 5px; align-items: center; height: 18px; }
+    .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: bounce 1.2s infinite ease-in-out; }
+    .typing i:nth-child(2) { animation-delay: 0.15s; }
+    .typing i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+    /* ---- Composer ---- */
+    .composer-wrap { flex: 0 0 auto; padding: 12px 24px 18px; }
+    .suggestions {
+      max-width: 820px; margin: 0 auto 12px; display: flex; gap: 8px; overflow-x: auto;
+      scrollbar-width: none; mask-image: linear-gradient(90deg, #000 92%, transparent);
+    }
+    .suggestions::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; font: inherit; font-size: 12.5px; font-weight: 500; letter-spacing: -0.005em;
+      color: var(--ink-2); background: var(--glass-subtle); border: 1px solid var(--hairline);
+      border-radius: 999px; padding: 8px 14px; cursor: pointer; white-space: nowrap;
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .chip:hover { background: var(--glass-strong); color: var(--ink); }
+    .chip:active { transform: scale(0.97); }
+    .composer {
+      max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 8px;
+      padding: 7px 7px 7px 20px; border-radius: 999px;
+      background: var(--glass-strong); border: 1px solid var(--hairline);
+      -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-edge);
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: var(--shadow-lg), 0 0 0 4px var(--accent-soft); }
+    .composer input {
+      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+      font: inherit; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); padding: 10px 0;
+    }
+    .composer input::placeholder { color: var(--muted); }
+    .composer button {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+      border: 0; border-radius: 999px; cursor: pointer;
+      font: inherit; font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+      color: var(--accent-ink); padding: 11px 18px 11px 20px;
+      background: linear-gradient(145deg, var(--accent-2), var(--accent));
+      box-shadow: 0 8px 18px -8px rgba(13, 125, 108, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .composer button svg { width: 15px; height: 15px; }
+    .composer button:hover { filter: brightness(1.06); }
+    .composer button:active { transform: scale(0.96); }
+    .composer button:disabled { opacity: 0.55; cursor: wait; }
+    .footnote { max-width: 820px; margin: 10px auto 0; font-size: 11.5px; color: var(--muted); text-align: center; letter-spacing: -0.003em; }
+
+    /* ---- Accessibility and fallbacks ---- */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      :root { --glass: rgba(255, 255, 255, 0.9); --glass-strong: rgba(255, 255, 255, 0.95); }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .glass, .composer, .chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+      :root { --glass: var(--bg); --glass-strong: var(--bg); --glass-subtle: transparent; }
+      .ambient { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ambient i, .message, .typing i { animation: none; }
+      .chat { scroll-behavior: auto; }
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (max-width: 860px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 100vh; padding: 12px; gap: 12px; }
+      .main { order: -1; }  /* chat first on phones; sidebar (scope, engine, usage) below */
+      .sidebar { padding: 20px 18px; gap: 14px; }
+      .side-note { margin-top: 0; }
+      .main { min-height: 78vh; }
+      .chat { max-height: 62vh; padding: 20px 16px 12px; }
+      .topbar { padding: 16px 18px; align-items: flex-start; }
+      .composer-wrap { padding: 10px 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="app">
+    <aside class="sidebar glass">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5.5c0 4.3-3 7.9-7 9.5-4-1.6-7-5.2-7-9.5V6l7-3z" />
+            <path d="M8 13c1.3-1 2.7-1 4 0s2.7 1 4 0" />
+            <path d="M8 16c1.3-1 2.7-1 4 0s2.7 1 4 0" opacity=".6" />
+          </svg>
+        </div>
+        <div>
+          <h1>Katatagan RAG</h1>
+          <p>Location-scoped disaster documents</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="location">Scoped location</label>
+        <div class="select-wrap"><select id="location"></select></div>
+      </div>
+
+      <div class="scope" id="scope"></div>
+
+      <div class="scope llm-panel">
+        <label class="toggle">
+          <input type="checkbox" id="llmToggle" />
+          <span class="track"><span class="thumb"></span></span>
+          <span>Use LLM summary</span>
+        </label>
+        <div class="persona-field" id="personaField" hidden>
+          <label class="field-label" for="persona">AI personality</label>
+          <div class="select-wrap"><select id="persona"></select></div>
+        </div>
+        <div class="engine" id="engine">Answer engine: checking…</div>
+        <div class="usage" id="usage"></div>
+      </div>
+
+      <div class="side-note">
+        <strong>Demo scope</strong><br />
+        NCR LGU documents only. Retrieval is lexical and scoped to one LGU. Some PDFs are scanned and not indexed yet.
+      </div>
+    </aside>
+
+    <main class="main glass">
+      <header class="topbar">
+        <div>
+          <h2 id="title">Katatagan document assistant</h2>
+          <p id="subtitle">Choose an LGU to scope the document search.</p>
+        </div>
+        <span class="pill" title="Prototype — not an official NOAH product">Prototype · not official NOAH</span>
+      </header>
+
+      <div class="chat" id="chat" aria-live="polite"></div>
+
+      <div class="composer-wrap">
+        <div class="suggestions" id="suggestions"></div>
+        <form class="composer" id="composer">
+          <input id="question" type="text" maxlength="500" autocomplete="off" placeholder="Ask about flood, drainage, land use, DRRM plans… (English o Filipino)" />
+          <button id="send" type="submit">
+            Send
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <div class="footnote">Local demo only. Not an official NOAH product. Verify every citation.</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const state = { locations: [], location: null, busy: false };
+    const chat = document.getElementById("chat");
+    const locationSelect = document.getElementById("location");
+    const scope = document.getElementById("scope");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const suggestions = document.getElementById("suggestions");
+    const form = document.getElementById("composer");
+    const input = document.getElementById("question");
+    const send = document.getElementById("send");
+
+    const SUGGESTED = [
+      "What documents are available for this LGU?",
+      "What flood hazards are documented?",
+      "What drainage or flood-control projects are mentioned?",
+      "What DRRM plans or ordinances exist?",
+      "What land-use issues affect disaster risk?",
+      "Ano ang mga panganib sa pagbaha sa lungsod?"
+    ];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function inline(value) {
+      return value
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|\s)_(.+?)_(?=\s|$)/g, "$1<em>$2</em>")
+        .replace(/\[(\d+)\]/g, '<span class="cite">[$1]</span>');
+    }
+
+    function renderMarkdown(value) {
+      const lines = escapeHtml(value).split("\n");
+      let html = "";
+      let inList = false;
+      for (const line of lines) {
+        if (line.startsWith("- ")) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += "<li>" + inline(line.slice(2)) + "</li>";
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          if (line.trim() === "") {
+            html += "";
+          } else {
+            html += "<p>" + inline(line) + "</p>";
+          }
+        }
+      }
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    const MODE_LABEL = {
+      generated: "AI summary · cited",
+      extractive: "Extracted sentences",
+      refusal: "No supported answer",
+      "scope-refusal": "Out of selected scope",
+      "out-of-scope": "Off-topic",
+      blocked: "Blocked by guardrail",
+      inventory: "Document inventory"
+    };
+
+    function addMessage(role, text, sources = [], meta = {}) {
+      const wrap = document.createElement("div");
+      wrap.className = "message " + role;
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "You" : "K";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      let head = "";
+      if (meta.mode && MODE_LABEL[meta.mode]) {
+        head += '<div class="mode mode-' + escapeHtml(meta.mode) + '">' + escapeHtml(MODE_LABEL[meta.mode]) +
+          (meta.cached ? " · cached" : "") + "</div>";
+      }
+      if (meta.llm_note) head += '<div class="llm-note">' + escapeHtml(meta.llm_note) + "</div>";
+      bubble.innerHTML = head + renderMarkdown(text);
+
+      const groups = [
+        ["Cited sources", sources.filter((s) => s.cited !== false)],
+        ["Also retrieved (not cited in the answer)", sources.filter((s) => s.cited === false)]
+      ];
+      for (const [heading, group] of groups) {
+        if (!group.length) continue;
+        const box = document.createElement("div");
+        box.className = "sources";
+        const label = document.createElement("div");
+        label.className = "sources-title";
+        label.textContent = heading;
+        box.appendChild(label);
+        for (const source of group) {
+          const details = document.createElement("details");
+          if (source.cited === false) details.className = "uncited";
+          const summary = document.createElement("summary");
+          summary.innerHTML = "[" + source.id + "] " + escapeHtml(source.title) +
+            " <span>p. " + source.page + " · " + escapeHtml(source.year) +
+            (source.filename ? " · " + escapeHtml(source.filename) : "") + "</span>";
+          const snippet = document.createElement("p");
+          snippet.textContent = source.snippet;
+          details.appendChild(summary);
+          details.appendChild(snippet);
+          box.appendChild(details);
+        }
+        bubble.appendChild(box);
+      }
+
+      if (meta.telemetry) bubble.appendChild(renderRunDetails(meta.telemetry, meta.roundtrip_ms));
+
+      wrap.appendChild(avatar);
+      wrap.appendChild(bubble);
+      chat.appendChild(wrap);
+      chat.scrollTop = chat.scrollHeight;
+      return wrap;
+    }
+
+    const fmt = (n) => (n === undefined || n === null || n === "") ? "—" : Number(n).toLocaleString();
+    const ms = (n) => (n === undefined || n === null) ? "—" : (n >= 1000 ? (n / 1000).toFixed(2) + " s" : Math.round(n) + " ms");
+
+    function table(headers, rows) {
+      const head = headers ? "<tr>" + headers.map((h) =>
+        '<th class="' + (h.num ? "num" : "") + '">' + escapeHtml(h.label) + "</th>").join("") + "</tr>" : "";
+      const body = rows.map((r) => "<tr>" + r.map((c, i) => {
+        const num = headers ? headers[i] && headers[i].num : i > 0;
+        return '<td class="' + (num ? "num" : "") + '">' + c + "</td>";
+      }).join("") + "</tr>").join("");
+      return '<div class="run-wrap"><table class="run-table">' + head + body + "</table></div>";
+    }
+
+    function renderRunDetails(t, roundtrip) {
+      const details = document.createElement("details");
+      details.className = "run";
+      const tok = t.token_totals || {};
+      const cfg = t.config || {};
+      const timings = t.timings_ms || {};
+      const summary = document.createElement("summary");
+      summary.textContent = "Run details · " + t.engine + " · " +
+        (tok.total_tokens ? fmt(tok.total_tokens) + " tokens · " : "0 tokens · ") + ms(roundtrip ?? timings.total_server);
+      details.appendChild(summary);
+
+      const parts = [];
+
+      // Engine + config
+      const engineRows = [
+        ["Engine", escapeHtml(t.engine)],
+        ["Question language", escapeHtml(t.language || "English") +
+          (t.language === "Filipino" ? " (search terms translated locally to English)" : "")],
+        ["LLM toggle", t.llm_requested ? "on" : "off"],
+        ["LLM configured", t.llm_configured ? "yes" : "no"],
+      ];
+      if (t.llm_skipped) engineRows.push(["Why no LLM", escapeHtml(t.llm_skipped)]);
+      if (cfg.enabled) {
+        engineRows.push(
+          ["Provider", escapeHtml(cfg.provider + " (" + cfg.endpoint_host + ")")],
+          ["Answer model", escapeHtml(cfg.model)],
+          ["Guard model", escapeHtml(cfg.guard_model || "off")],
+          ["Personality", escapeHtml(t.persona ? t.persona.label + " (" + t.persona.name + ")" : (cfg.persona_name || "default"))],
+          ["Pricing (USD / 1M tokens)", cfg.pricing_per_m
+            ? escapeHtml("input " + cfg.pricing_per_m.input + " · cached " + cfg.pricing_per_m.cached_input +
+              " · output " + cfg.pricing_per_m.output + " · guard " + cfg.pricing_per_m.guard)
+            : "not set"],
+          ["Settings", escapeHtml("max_tokens " + cfg.max_tokens + " · temperature " + cfg.temperature +
+            (cfg.reasoning_effort ? " · reasoning " + cfg.reasoning_effort : ""))]
+        );
+      }
+      parts.push("<div><h4>Engine</h4>" + table(null, engineRows) + "</div>");
+
+      // Timing breakdown
+      const segs = [
+        ["Retrieval", timings.retrieval, "#2f8f6b"],
+        ["Guard", timings.guard, "#d29a3a"],
+        ["LLM", timings.llm, "#3c6fd6"],
+        ["Translate", timings.translate, "#8a5cc7"],
+        ["Other", Math.max(timings.other || 0, 0), "#9aa8a2"],
+      ].filter((s) => s[1] !== undefined && s[1] !== null);
+      const sum = segs.reduce((a, s) => a + s[1], 0) || 1;
+      let timingHtml = '<div class="bar">' + segs.map((s) =>
+        '<span style="width:' + (100 * s[1] / sum).toFixed(2) + "%;background:" + s[2] + '" title="' + s[0] + '"></span>').join("") + "</div>";
+      timingHtml += '<div class="legend">' + segs.map((s) =>
+        '<span><i style="background:' + s[2] + '"></i>' + s[0] + " " + ms(s[1]) + "</span>").join("") + "</div>";
+      timingHtml += table(null, [
+        ["Server total", ms(timings.total_server)],
+        ["Browser round-trip", ms(roundtrip)],
+      ]);
+      parts.push("<div><h4>Speed</h4>" + timingHtml + "</div>");
+
+      // LLM calls
+      const calls = t.calls || [];
+      if (calls.length) {
+        const H = [
+          { label: "Call" }, { label: "Model" }, { label: "Input", num: true }, { label: "Output", num: true },
+          { label: "Reasoning", num: true }, { label: "Cached in", num: true }, { label: "Total", num: true },
+          { label: "Latency", num: true }, { label: "Out tok/s", num: true },
+        ];
+        const rows = calls.map((c) => [
+          escapeHtml(c.purpose), escapeHtml(c.model), fmt(c.prompt_tokens), fmt(c.visible_output_tokens),
+          fmt(c.reasoning_tokens), fmt(c.cached_prompt_tokens), fmt(c.total_tokens), ms(c.latency_ms),
+          fmt(c.output_tokens_per_sec),
+        ]);
+        rows.push(["<strong>Total</strong>", "", fmt(tok.prompt_tokens), fmt(tok.visible_output_tokens),
+          fmt(tok.reasoning_tokens), fmt(tok.cached_prompt_tokens), "<strong>" + fmt(tok.total_tokens) + "</strong>", "", ""]);
+        let html = "<div><h4>Tokens</h4>" + table(H, rows);
+        html += table(null, [["Estimated cost", cfg.pricing_configured ? "$" + Number(tok.cost_usd || 0).toFixed(6)
+          : "set LLM_PRICE_INPUT_PER_M / LLM_PRICE_OUTPUT_PER_M in config.env"]]);
+        html += "</div>";
+        parts.push(html);
+
+        const provRows = [];
+        for (const c of calls) {
+          provRows.push([
+            escapeHtml(c.purpose),
+            ms(c.queue_time_ms), ms(c.prompt_time_ms), ms(c.completion_time_ms), ms(c.network_overhead_ms),
+            escapeHtml(c.finish_reason || "—"), '<code>' + escapeHtml(c.request_id || "—") + "</code>",
+          ]);
+        }
+        parts.push("<div><h4>Provider timing</h4>" + table([
+          { label: "Call" }, { label: "Queue", num: true }, { label: "Prompt", num: true }, { label: "Completion", num: true },
+          { label: "Network", num: true }, { label: "Finish" }, { label: "Request ID" },
+        ], provRows) + "</div>");
+
+        const guard = calls.find((c) => c.purpose === "guard");
+        const answer = calls.find((c) => c.purpose === "answer");
+        const safety = [];
+        if (guard) safety.push(["Prompt-guard score", fmt(guard.score) + " (threshold " + guard.threshold + ") → " + escapeHtml(guard.verdict)]);
+        if (answer) safety.push(["Passages sent", fmt(answer.passages_sent) + " (" + fmt(answer.prompt_chars) + " chars)"]);
+        if (t.validator) {
+          safety.push(["Bullets kept / dropped", t.validator.bullets_kept + " / " + t.validator.bullets_dropped]);
+          if (t.validator.drop_reasons && t.validator.drop_reasons.length)
+            safety.push(["Drop reasons", escapeHtml(t.validator.drop_reasons.join("; "))]);
+          if (t.validator.model_said_not_in_sources) safety.push(["Model verdict", "NOT_IN_SOURCES"]);
+        }
+        if (t.translation) {
+          safety.push(["Translation check", t.translation.ok
+            ? "passed (citations and numbers preserved)"
+            : "rejected: " + escapeHtml(t.translation.problem || "") + " → English summary shown"]);
+        }
+        if (safety.length) parts.push("<div><h4>Guardrails</h4>" + table(null, safety) + "</div>");
+
+        const pr = (answer || guard || {}).provider_rate_limit || {};
+        if (Object.keys(pr).length) {
+          parts.push("<div><h4>Provider rate limit (from response headers)</h4>" +
+            table(null, Object.entries(pr).map(([k, v]) => [escapeHtml(k), escapeHtml(v)])) + "</div>");
+        }
+      } else if ((t.cached_from || []).length) {
+        const orig = t.cached_from.reduce((a, c) => a + (c.total_tokens || 0), 0);
+        parts.push("<div><h4>Tokens</h4>" + table(null, [
+          ["This request", "0 (served from cache)"],
+          ["Original generation", fmt(orig) + " tokens"],
+        ]) + "</div>");
+      } else {
+        parts.push("<div><h4>Tokens</h4>" + table(null, [["LLM tokens", "0 (no LLM call)"]]) + "</div>");
+      }
+
+      if (t.rate_limit) {
+        const r = t.rate_limit;
+        parts.push("<div><h4>App rate limit</h4>" + table(null, [
+          ["This minute (you)", r.minute_remaining + " of " + r.per_minute + " left"],
+          ["Today (all users)", fmt(r.daily_used) + " used, " + fmt(r.daily_remaining) + " of " + fmt(r.daily_cap) + " left"],
+        ]) + "</div>");
+      }
+
+      if (t.retrieval) {
+        parts.push("<div><h4>Retrieval</h4>" + table(null, [
+          ["Method", escapeHtml(t.retrieval.method)],
+          ["LGU filter", escapeHtml(t.retrieval.lgu_filter)],
+          ["Search terms", escapeHtml((t.retrieval.search_terms || []).join(", "))],
+          ["Pages returned", fmt(t.retrieval.pages_returned)],
+        ]) + "</div>");
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "run-grid";
+      grid.innerHTML = parts.join("");
+      details.appendChild(grid);
+      return details;
+    }
+
+    async function refreshUsage() {
+      const el = document.getElementById("usage");
+      try {
+        const data = await (await fetch("/api/stats")).json();
+        if (!data.llm || !data.llm.enabled) { el.innerHTML = ""; return; }
+        const t = data.usage.totals;
+        const a = data.usage.answers;
+        el.innerHTML = "<strong>Server usage since " + escapeHtml(data.usage.since) + "</strong>" +
+          "<table>" +
+          "<tr><td>LLM calls</td><td>" + fmt(t.calls) + "</td></tr>" +
+          "<tr><td>Input tokens</td><td>" + fmt(t.prompt_tokens) + "</td></tr>" +
+          "<tr><td>Output tokens</td><td>" + fmt(t.completion_tokens) + "</td></tr>" +
+          "<tr><td>· of which reasoning</td><td>" + fmt(t.reasoning_tokens) + "</td></tr>" +
+          "<tr><td>Total tokens</td><td>" + fmt(t.total_tokens) + "</td></tr>" +
+          "<tr><td>Avg LLM latency</td><td>" + (t.calls ? ms(t.latency_ms / t.calls) : "—") + "</td></tr>" +
+          (data.llm.pricing_configured ? "<tr><td>Est. cost (paid-tier rates)</td><td>$" + Number(t.cost_usd).toFixed(6) + "</td></tr>" : "") +
+          "<tr><td>AI answers / cache hits</td><td>" + fmt(a.generated) + " / " + fmt(a.cache_hits) + "</td></tr>" +
+          "<tr><td>Fallbacks / guard blocks</td><td>" + fmt(a.fallbacks) + " / " + fmt(a.blocked_by_guard) + "</td></tr>" +
+          "<tr><td>Refused locally (free)</td><td>" + fmt(a.local_refusals) + "</td></tr>" +
+          "</table>";
+      } catch (error) {
+        el.innerHTML = "";
+      }
+    }
+
+    function addTyping() {
+      const wrap = document.createElement("div");
+      wrap.className = "message assistant";
+      wrap.id = "typing";
+      wrap.innerHTML = '<div class="avatar">K</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+      chat.appendChild(wrap);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function removeTyping() {
+      const el = document.getElementById("typing");
+      if (el) el.remove();
+    }
+
+    function renderSuggestions() {
+      suggestions.innerHTML = "";
+      for (const text of SUGGESTED) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = text;
+        chip.addEventListener("click", () => {
+          input.value = text;
+          form.requestSubmit();
+        });
+        suggestions.appendChild(chip);
+      }
+    }
+
+    function currentLocation() {
+      return state.locations.find((item) => item.lgu === state.location);
+    }
+
+    function renderScope() {
+      const loc = currentLocation();
+      if (!loc) return;
+      const searchable = loc.indexed_documents || 0;
+      const total = loc.documents || 0;
+      const flagged = loc.not_fully_searchable || [];
+      const LABEL = {
+        scanned_no_text: (d) => "scanned, not indexed (" + d.pages + " pp.)",
+        partial_text: (d) => "partial: " + d.indexed_pages + "/" + d.pages + " pp. indexed",
+        duplicate: (d) => "duplicate of " + d.duplicate_of + ", skipped"
+      };
+      scope.innerHTML =
+        "<strong>" + escapeHtml(loc.lgu_full) + "</strong><br />" +
+        searchable + " of " + total + " documents searchable<br />" +
+        (loc.indexed_pages || 0).toLocaleString() + " of " + (loc.pages || 0).toLocaleString() + " pages indexed" +
+        (flagged.length
+          ? '<div class="warn" style="margin-top:8px">Not fully searchable:<ul>' +
+              flagged.map((d) => "<li>" + escapeHtml(d.title) + " — " +
+                escapeHtml((LABEL[d.status] || ((x) => x.status))(d)) + "</li>").join("") +
+            "</ul></div>"
+          : "<br />All inventory documents are fully searchable.");
+      title.textContent = "Katatagan document assistant · " + loc.lgu_full;
+      subtitle.textContent = "Answers are restricted to indexed " + loc.lgu_full + " documents.";
+    }
+
+    function onLocationChange(event, note) {
+      state.location = locationSelect.value;
+      renderScope();
+      chat.innerHTML = "";
+      const loc = currentLocation();
+      // Keep the address bar shareable: ?psgc=<city code> (other params such as q are dropped).
+      try {
+        if (loc && loc.psgc) history.replaceState(null, "", "?psgc=" + encodeURIComponent(loc.psgc));
+      } catch (e) {}
+      addMessage(
+        "assistant",
+        (note ? note + "\n\n" : "") +
+        "Scope set to **" + loc.lgu_full + "**. I will only search indexed documents for this LGU.\n\n" +
+        "Ask about flood hazards, drainage, land use, DRRM plans, or ordinances. I will show the document and page for every retrieved passage."
+      );
+    }
+
+    // Deep link: ?psgc=<10-digit city or barangay code>  or  ?lgu=<name>, plus optional
+    // ?q=<question> (pre-filled, never auto-sent) and ?src=<caller, e.g. noah>.
+    async function resolveDeepLink() {
+      const params = new URLSearchParams(location.search);
+      const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+city$/, "").trim();
+      const src = params.get("src");
+      const srcLabel = src ? (src.toLowerCase() === "noah" ? "NOAH" : src.replace(/[^\w .-]/g, "").slice(0, 30)) : "";
+      const from = srcLabel ? " from " + srcLabel : "";
+      let lgu = null, note = null;
+      const psgc = (params.get("psgc") || "").replace(/\D/g, "");
+      if (psgc) {
+        try {
+          const res = await fetch("/api/v1/resolve?psgc=" + encodeURIComponent(psgc));
+          const data = await res.json();
+          if (res.ok) {
+            lgu = data.lgu;
+            if (from || data.level === "barangay") {
+              note = "_Opened" + from + " with PSGC " + psgc +
+                (data.level === "barangay" ? " (barangay in " + data.lgu_full + ")" : "") + "._";
+            }
+          } else {
+            note = "_PSGC " + psgc + " isn't covered by this prototype yet, so I've opened the default LGU._";
+          }
+        } catch (e) {}
+      } else if (params.get("lgu")) {
+        const want = norm(params.get("lgu"));
+        const hit = state.locations.find((l) => norm(l.lgu) === want || norm(l.lgu_full) === want);
+        if (hit) lgu = hit.lgu;
+        else note = "_LGU \"" + params.get("lgu").slice(0, 40) + "\" isn't covered by this prototype yet, so I've opened the default LGU._";
+      }
+      const q = params.get("q");
+      return { lgu, note, q: q ? q.slice(0, 500) : "" };
+    }
+
+    async function ask(question) {
+      if (state.busy) return;
+      const loc = currentLocation();
+      if (!loc) return;
+      state.busy = true;
+      send.disabled = true;
+      input.value = "";
+      addMessage("user", question);
+      addTyping();
+      try {
+        const started = performance.now();
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ location: state.location, question, use_llm: state.useLlm, persona: state.persona || undefined })
+        });
+        const data = await response.json();
+        data.roundtrip_ms = performance.now() - started;
+        removeTyping();
+        if (!response.ok) {
+          addMessage("assistant", "Error: " + (data.error || "Request failed."));
+        } else {
+          addMessage("assistant", data.answer, data.sources || [], data);
+          refreshUsage();
+        }
+      } catch (error) {
+        removeTyping();
+        addMessage("assistant", "Could not reach the local server. Is `python server.py` running?");
+      } finally {
+        state.busy = false;
+        send.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (question) ask(question);
+    });
+
+    const toggle = document.getElementById("llmToggle");
+    const personaSelect = document.getElementById("persona");
+    const personaField = document.getElementById("personaField");
+    state.llmInfo = {};
+    state.useLlm = false;
+    state.persona = null;
+
+    function setupPersonas() {
+      const info = state.llmInfo;
+      const list = info.personas || [];
+      personaField.hidden = !info.enabled || !list.length;
+      if (personaField.hidden) return;
+      personaSelect.innerHTML = "";
+      for (const p of list) {
+        const option = document.createElement("option");
+        option.value = p.name;
+        option.textContent = p.label;
+        if (p.name === info.persona_name) option.title = "Default (set in config.env)";
+        personaSelect.appendChild(option);
+      }
+      let saved = null;
+      try { saved = localStorage.getItem("katatagan.persona"); } catch (e) {}
+      const pick = list.some((p) => p.name === saved) ? saved
+        : (list.some((p) => p.name === info.persona_name) ? info.persona_name : list[0].name);
+      personaSelect.value = pick;
+      state.persona = pick;
+    }
+
+    personaSelect.addEventListener("change", () => {
+      state.persona = personaSelect.value;
+      try { localStorage.setItem("katatagan.persona", state.persona); } catch (e) {}
+    });
+
+    function renderEngine() {
+      const el = document.getElementById("engine");
+      const info = state.llmInfo;
+      personaField.classList.toggle("off", !state.useLlm);
+      personaSelect.disabled = !state.useLlm;
+      const label = toggle.closest(".toggle");
+      toggle.disabled = !info.enabled;
+      label.classList.toggle("disabled", !info.enabled);
+      toggle.checked = !!(info.enabled && state.useLlm);
+      if (!info.enabled) {
+        el.innerHTML = "<strong>Engine:</strong> extractive only (fully local). " +
+          "To enable the LLM, set LLM_ENABLED=true and LLM_API_KEY in config.env, then restart the server.";
+      } else if (state.useLlm) {
+        el.innerHTML = "<strong>Engine:</strong> " + escapeHtml(info.provider) + " · " + escapeHtml(info.model) +
+          "<br />Your question and the retrieved passages are sent to " + escapeHtml(info.provider) +
+          ". Off-topic and out-of-scope questions are refused locally and never sent.";
+      } else {
+        el.innerHTML = "<strong>Engine:</strong> extractive only (LLM off). Nothing leaves this machine.";
+      }
+    }
+
+    toggle.addEventListener("change", () => {
+      state.useLlm = toggle.checked;
+      try { localStorage.setItem("katatagan.useLlm", state.useLlm ? "1" : "0"); } catch (e) {}
+      renderEngine();
+    });
+
+    async function loadEngine() {
+      try {
+        const health = await (await fetch("/api/health")).json();
+        state.llmInfo = health.llm || {};
+      } catch (error) {
+        state.llmInfo = {};
+      }
+      let saved = null;
+      try { saved = localStorage.getItem("katatagan.useLlm"); } catch (e) {}
+      state.useLlm = !!state.llmInfo.enabled && saved !== "0";
+      setupPersonas();
+      renderEngine();
+      refreshUsage();
+    }
+
+    async function init() {
+      renderSuggestions();
+      loadEngine();
+      try {
+        const response = await fetch("/api/locations");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load locations.");
+        state.locations = data.locations || [];
+        for (const loc of state.locations) {
+          const option = document.createElement("option");
+          option.value = loc.lgu;
+          option.textContent = loc.lgu_full + " (" + loc.indexed_documents + "/" + loc.documents + " docs)";
+          locationSelect.appendChild(option);
+        }
+        const link = await resolveDeepLink();
+        // Default scope: Quezon City (the team is in Diliman), unless a deep link says otherwise.
+        const preferred = (link.lgu && state.locations.find((item) => item.lgu === link.lgu))
+          || state.locations.find((item) => item.lgu === "Quezon City" && item.indexed_documents > 0)
+          || state.locations.find((item) => item.lgu === "Navotas" && item.indexed_documents > 0)
+          || state.locations.find((item) => item.indexed_documents > 0)
+          || state.locations[0];
+        if (preferred) {
+          state.location = preferred.lgu;
+          locationSelect.value = preferred.lgu;
+          onLocationChange(null, link.note);
+        }
+        if (link.q) { input.value = link.q; input.focus({ preventScroll: true }); }
+      } catch (error) {
+        addMessage("assistant", "Could not load the index. Run `python build_index.py` first, then restart the server.\n\n" + error.message);
+      }
+    }
+
+    locationSelect.addEventListener("change", onLocationChange);
+    init();
+  </script>
+</body>
+</html>

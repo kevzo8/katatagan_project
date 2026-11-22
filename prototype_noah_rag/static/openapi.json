@@ -1,0 +1,421 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Katatagan RAG API (prototype)",
+    "version": "1.0",
+    "summary": "Location-scoped, citation-backed answers from NCR LGU disaster-risk documents.",
+    "description": "Prototype. Not an official NOAH product. Every answer is restricted to one LGU's indexed documents and every claim cites a document and page. Answers are not validated DRRM guidance."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Required only for server-to-server callers when the operator sets KATATAGAN_API_KEYS. Allowlisted browser origins (CORS) don't need it."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "error_code"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "internal_error",
+              "unauthorized",
+              "invalid_json",
+              "body_too_large",
+              "invalid_location",
+              "psgc_invalid",
+              "psgc_not_covered",
+              "question_required",
+              "question_too_long",
+              "index_missing",
+              "not_found"
+            ]
+          },
+          "covered": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoveredLgu"
+            }
+          }
+        }
+      },
+      "CoveredLgu": {
+        "type": "object",
+        "properties": {
+          "lgu": {
+            "type": "string",
+            "example": "Navotas"
+          },
+          "lgu_full": {
+            "type": "string",
+            "example": "Navotas City"
+          },
+          "psgc": {
+            "type": "string",
+            "example": "1380900000"
+          }
+        }
+      },
+      "ChatRequest": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "description": "Provide exactly one of location or psgc.",
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "What drainage or flood-control projects are mentioned?"
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "Caloocan",
+              "Makati",
+              "Mandaluyong",
+              "Manila",
+              "Marikina",
+              "Navotas",
+              "Parañaque",
+              "Quezon City"
+            ]
+          },
+          "psgc": {
+            "type": "string",
+            "pattern": "^\\d{10}$",
+            "description": "10-digit PSGC city or barangay code. A barangay resolves to its city.",
+            "example": "1380900000"
+          },
+          "use_llm": {
+            "type": "boolean",
+            "default": true,
+            "description": "false forces the local extractive engine (no tokens, nothing sent to the LLM provider)."
+          },
+          "telemetry": {
+            "type": "boolean",
+            "default": true,
+            "description": "false omits the telemetry object."
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Referenced by bullets[].source_ids and by [n] markers in answer."
+          },
+          "doc_id": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "year": {
+            "type": "string"
+          },
+          "lgu": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "cited": {
+            "type": "boolean",
+            "description": "true if the answer cites this source; false = retrieved but not cited."
+          }
+        }
+      },
+      "Bullet": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "ChatResponse": {
+        "type": "object",
+        "required": [
+          "answer",
+          "mode",
+          "sources",
+          "bullets",
+          "scope",
+          "lgu",
+          "language"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "extractive",
+              "refusal",
+              "scope-refusal",
+              "out-of-scope",
+              "blocked",
+              "inventory"
+            ],
+            "description": "generated = LLM summary; extractive = quoted sentences; others are refusals or the inventory listing."
+          },
+          "answer": {
+            "type": "string",
+            "description": "Ready-to-render Markdown (bold, italics, bullets, [n] markers)."
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bullet"
+            },
+            "description": "Structured version of the answer for custom rendering. Empty for refusals and inventory."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "scope": {
+            "type": "string",
+            "example": "Navotas City"
+          },
+          "lgu": {
+            "type": "string",
+            "example": "Navotas"
+          },
+          "lgu_psgc": {
+            "type": "string",
+            "example": "1380900000"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fil"
+            ]
+          },
+          "llm_note": {
+            "type": "string",
+            "description": "Present when the LLM was skipped or failed and the extractive answer was returned instead."
+          },
+          "cached": {
+            "type": "boolean"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "telemetry": {
+            "type": "object",
+            "description": "Engine, timings, token usage, guard and validator results. Shape may change between prototype versions."
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {},
+    {
+      "ApiKey": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Liveness and engine info (always public).",
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/locations": {
+      "get": {
+        "summary": "Covered LGUs with PSGC codes and searchable document/page counts.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/resolve": {
+      "get": {
+        "summary": "Resolve a PSGC city or barangay code to a covered LGU.",
+        "parameters": [
+          {
+            "name": "psgc",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{10}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved",
+            "content": {
+              "application/json": {
+                "example": {
+                  "psgc": "1380900000",
+                  "level": "city",
+                  "lgu": "Navotas",
+                  "lgu_full": "Navotas City",
+                  "lgu_psgc": "1380900000"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a 10-digit code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Valid code, LGU not covered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "summary": "Ask a question scoped to one LGU. English or Filipino.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer or refusal (refusals are 200 with a refusal mode).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-API-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body larger than 8 KB"
+          },
+          "404": {
+            "description": "psgc valid but LGU not covered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; safe to retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "summary": "Cumulative LLM usage since server start.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}
