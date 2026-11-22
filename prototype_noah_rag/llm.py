@@ -120,7 +120,10 @@ PERSONA_PRESETS = {
             "reassuring through clarity: short, simple sentences, one idea per bullet, gentle and warm. No drama, "
             "no jokes, no filler."
         ),
-        "filipino": "Kalmado, simple at mainit na Filipino; maiikling pangungusap. Keep technical terms in English.",
+        "filipino": (
+            "Calm, simple, warm Taglish with short sentences, the way people in Metro Manila actually talk. "
+            "Do not use deep or formal Tagalog."
+        ),
         "header_en": "Here's what the **{lgu}** documents show:",
         "header_fil": "Ito ang ipinapakita ng mga dokumento ng **{lgu}**:",
     },
@@ -608,7 +611,10 @@ Rules:
 - Output exactly {count} lines, one per input line, in the same order. Each line starts with "- ".
 - Keep every citation marker like [1] or [2][4] exactly as written, at the end of its line.
 - Keep every number, date, name, acronym and project title exactly as written.
-- Translate only. Do not add, remove, explain or soften any fact. No preamble."""
+- Keep hazard, weather and engineering terms in English unless there is a very common everyday Filipino word
+  for exactly the same thing: e.g. high tide, tidal inundation, monsoon rains, storm surge, flood control,
+  drainage, pumping station, liquefaction. Never guess a Tagalog word for a technical term.
+- Translate only. Do not add, remove, exaggerate, explain or soften any fact. No preamble."""
 
 
 def _cites(line: str) -> list[int]:

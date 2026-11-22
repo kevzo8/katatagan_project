@@ -245,6 +245,13 @@ Five presets, selectable per question from the sidebar dropdown and the API `per
 
 Each preset has its own header line and Filipino style. Only preset names are accepted from clients; custom text is `config.env`-only, so a request can't inject instructions through the persona field. The persona is part of the answer cache key.
 
+**Persona test (23 Nov, real Groq calls, Navotas, one English and one Filipino question per preset):**
+
+- **Grounding:** every bullet from every preset passed the grounding check (0 dropped).
+- **English:** tone barely changes. The fixed safety rules (copy facts exactly, cite each bullet) dominate, so personality shows mainly in the header line and in Filipino answers.
+- **Filipino:** the `calm` preset's "purer Tagalog" style produced mistranslations: *mataas na alon* (high waves) for "high tide" and *mabuhanging ulan* (sandy rain) for "heavy monsoon rains". The translation check (citations and numbers) can't catch meaning errors.
+- **Fix:** every preset now keeps hazard, weather and engineering terms in English, and `calm` uses everyday Taglish. A re-test kept "high tides" and "heavy monsoon rains" in English.
+
 Set in `config.env`: `LLM_PERSONA` (tone and voice) and `LLM_FILIPINO_STYLE` (how Filipino answers should sound). Both are placed before the fixed safety rules in `llm.py`, which take precedence, so a persona can change the voice but not loosen the rules. The active persona appears in Run details.
 
 ### Toggle and run details
