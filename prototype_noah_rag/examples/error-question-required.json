@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/chat",
+    "body": {
+      "location": "Navotas"
+    }
+  },
+  "status": 400,
+  "response": {
+    "error": "Question is required.",
+    "error_code": "question_required"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/chat",
+    "body": {
+      "location": "Makati",
+      "question": "What about Navotas flood hazards?",
+      "telemetry": false
+    }
+  },
+  "status": 200,
+  "response": {
+    "mode": "scope-refusal",
+    "answer": "You selected **Makati City**. I only search Makati City documents. Switch to **Navotas City** to ask that.",
+    "bullets": [],
+    "sources": [],
+    "scope": "Makati City",
+    "lgu": "Makati",
+    "lgu_psgc": "1380300000",
+    "language": "en",
+    "api_version": "1.0"
+  }
+}

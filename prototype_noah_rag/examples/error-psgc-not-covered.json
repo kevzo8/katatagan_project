@@ -1,0 +1,54 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/resolve?psgc=1381200000",
+    "body": null
+  },
+  "status": 404,
+  "response": {
+    "error": "That PSGC code is not covered by this prototype.",
+    "error_code": "psgc_not_covered",
+    "covered": [
+      {
+        "lgu": "Caloocan",
+        "lgu_full": "Caloocan City",
+        "psgc": "1380100000"
+      },
+      {
+        "lgu": "Makati",
+        "lgu_full": "Makati City",
+        "psgc": "1380300000"
+      },
+      {
+        "lgu": "Mandaluyong",
+        "lgu_full": "Mandaluyong City",
+        "psgc": "1380500000"
+      },
+      {
+        "lgu": "Manila",
+        "lgu_full": "Manila City",
+        "psgc": "1380600000"
+      },
+      {
+        "lgu": "Marikina",
+        "lgu_full": "Marikina City",
+        "psgc": "1380700000"
+      },
+      {
+        "lgu": "Navotas",
+        "lgu_full": "Navotas City",
+        "psgc": "1380900000"
+      },
+      {
+        "lgu": "Parañaque",
+        "lgu_full": "Parañaque City",
+        "psgc": "1381000000"
+      },
+      {
+        "lgu": "Quezon City",
+        "lgu_full": "Quezon City",
+        "psgc": "1381300000"
+      }
+    ]
+  }
+}

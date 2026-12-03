@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/chat",
+    "body": {
+      "psgc": "1381300000",
+      "question": "What documents are available for this LGU?",
+      "telemetry": false
+    }
+  },
+  "status": 200,
+  "response": {
+    "mode": "inventory",
+    "answer": "For **Quezon City**, the inventory contains:\n\n**Searchable documents**\n- Climate and Disaster Risk Assessment (CDRA) (2022) — 257 pages\n- Comprehensive Land Use Plan (CLUP) (2010) — 97 pages\n\n**Partially searchable**\n- Ecological Profile (EP) — 297/408 pages (some scanned pages skipped)\n\nAsk about flood hazards, drainage, land use, DRRM plans, or ordinances for this LGU.",
+    "bullets": [],
+    "sources": [],
+    "scope": "Quezon City",
+    "lgu": "Quezon City",
+    "lgu_psgc": "1381300000",
+    "language": "en",
+    "api_version": "1.0"
+  }
+}

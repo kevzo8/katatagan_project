@@ -1,0 +1,122 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/chat",
+    "body": {
+      "location": "Navotas",
+      "question": "Anong mga proyekto para sa drainage at flood control ang nabanggit?",
+      "persona": "kapitbahay",
+      "telemetry": false
+    }
+  },
+  "status": 200,
+  "response": {
+    "mode": "generated",
+    "answer": "Ito ang sinasabi ng mga dokumento ng **Navotas City**:\n\n- Construction ng karagdagang “Bombastik” pumping stations at iba pang pumping facilities para sa flood control [1][2]\n- Conducting dredging at desilting ng mga waterways para mapabuti ang drainage capacity [1][2]\n- Construction at upgrading ng drainage system ng lungsod, kasama ang river walls at comprehensive drainage master plan [1][2]\n- Building ng 3.5-kilometer coastal dike sa Manila Bay bilang bahagi ng flood mitigation efforts [1][2][5]\n- Regular na maintenance ng flood control facilities at pakikilahok sa CAMANAVA Flood Control Project [1][2]\n\nSanggunian: [1] CLUP 2016-2025 - DRR and CCA Profile, p. 51; [2] CLUP 2016-2025 - DRR and CCA Profile, p. 18; [5] CLUP 2016-2025 - Sectoral Profile, p. 4\n\n_Buod na gawa ng AI (Groq · openai/gpt-oss-120b) mula lamang sa mga nakuhang sipi. Hindi ito beripikadong gabay sa DRRM. Beripikahin sa binanggit na pahina._",
+    "bullets": [
+      {
+        "text": "Construction ng karagdagang “Bombastik” pumping stations at iba pang pumping facilities para sa flood control",
+        "source_ids": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "Conducting dredging at desilting ng mga waterways para mapabuti ang drainage capacity",
+        "source_ids": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "Construction at upgrading ng drainage system ng lungsod, kasama ang river walls at comprehensive drainage master plan",
+        "source_ids": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "Building ng 3.5-kilometer coastal dike sa Manila Bay bilang bahagi ng flood mitigation efforts",
+        "source_ids": [
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "text": "Regular na maintenance ng flood control facilities at pakikilahok sa CAMANAVA Flood Control Project",
+        "source_ids": [
+          1,
+          2
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": 1,
+        "doc_id": "1380900000_18",
+        "filename": "1380900000_18.pdf",
+        "title": "CLUP 2016-2025 - DRR and CCA Profile",
+        "classification": "Disaster Profile, Disaster Records, DRRM Plans",
+        "year": "2013",
+        "lgu": "Navotas City",
+        "page": 51,
+        "snippet": "ion of additional “Bombastik” pumping stations in the recognized critical areas. In addition the following projects and activities were also started: (1) conduct dredging and desilting of waterways; (2) construction and upgrading of drainage system; (3) development of resettlement site s for ISFs; (4) continuous implementation of the comprehensive drainage master plan; and (5) regular maintenance of flood control facilities like the CAMANAVA flood control facility. In th…",
+        "cited": true
+      },
+      {
+        "id": 2,
+        "doc_id": "1380900000_18",
+        "filename": "1380900000_18.pdf",
+        "title": "CLUP 2016-2025 - DRR and CCA Profile",
+        "classification": "Disaster Profile, Disaster Records, DRRM Plans",
+        "year": "2013",
+        "lgu": "Navotas City",
+        "page": 18,
+        "snippet": "…lated programs that are considered priority programs. These measures are needed to help in reducing and/or mitigating the occurrence and effects of flooding within the City. Location (Barangay) Susceptibility / Risk Level Mitigation Measures Structural Non-structural Tanza NBBS Bangkulasi Very High • Construction of additional Bombastik pumping stations • Conduct of dredging and desilting of waterways • Construction and upg…",
+        "cited": true
+      },
+      {
+        "id": 3,
+        "doc_id": "1380900000_16",
+        "filename": "1380900000_16.pdf",
+        "title": "CLUP 2016-2025 - Sectoral Profile",
+        "classification": "Disaster Profile",
+        "year": "2013",
+        "lgu": "Navotas City",
+        "page": 1,
+        "snippet": "…EHENSIVE LAND USE PLAN 2016 - 2025 3.0 Sectoral Profile 27 PART 3: SECTORAL PROFILE 3.1. INFRASTRUCTURE, FACILITIES AND UTILITIES 3.1.1. Flood Control Facilities 3.1.1.1. “Bombastik” Pumping Stations Being a narrow strip of land with a relatively flat terrain and with an aggregate shoreline of 12.5 kilometers that is affected by tidal fluctuations, flooding is a common problem in Navotas City. This is aggravated by pollution and siltation of the waterw a…",
+        "cited": false
+      },
+      {
+        "id": 4,
+        "doc_id": "1380900000_13",
+        "filename": "1380900000_13.pdf",
+        "title": "CLUP 2016-2025 - Existing Land Use Profile",
+        "classification": "Disaster Profile",
+        "year": "2013",
+        "lgu": "Navotas City",
+        "page": 10,
+        "snippet": "t 26 No. of Collection Personnel 83 Source: Study on Flood Control and Drainage System Control Improvement for CAMANAVA Area (DPWH, 1998) 4.4.3.2. Waste Disposal and Solid Waste Management Navotas already has an ecological solid waste ordinance with limited implementation. This is to slowly operationalize appropriate waste management system in the city. The scheme for garbage collection is citywide and is collected regularly within the day, for seven days a week…",
+        "cited": false
+      },
+      {
+        "id": 5,
+        "doc_id": "1380900000_16",
+        "filename": "1380900000_16.pdf",
+        "title": "CLUP 2016-2025 - Sectoral Profile",
+        "classification": "Disaster Profile",
+        "year": "2013",
+        "lgu": "Navotas City",
+        "page": 4,
+        "snippet": "…angos 40. Ablola Street 41. Badeo 6 42. Apugan Street 43. F. Cruz Street (1) 44. F. Cruz Street (2) 3.1.1.2. Navotas Coastal Dike Another project that aims to address the perennial flooding in Navotas City is the construction of a 3.5 -km coastal dike along Manila Bay. Originally, the coastal dike is a part of the CAMANAVA Flood Control Project. However, due to financial constraints, the dike was not built. The preparation of the design and the alignment of th…",
+        "cited": true
+      }
+    ],
+    "scope": "Navotas City",
+    "lgu": "Navotas",
+    "lgu_psgc": "1380900000",
+    "language": "fil",
+    "api_version": "1.0"
+  }
+}

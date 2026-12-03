@@ -1,0 +1,189 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/chat",
+    "body": {
+      "location": "Makati",
+      "question": "What DRRM plans or ordinances exist?",
+      "use_llm": false
+    }
+  },
+  "status": 200,
+  "response": {
+    "mode": "extractive",
+    "answer": "Based on the indexed documents for **Makati City**:\n\n- The City government has responded to thi s by the creation of CDRRMC and the corresponding DRRM Plan . [1] Comprehensive Land Use Plan (CLUP), p. 59\n- • The enhanced Makati DRRM Plan for 2019-2030 already integrates the Sendai Framework for Disaster Risk Reduction (SFDRR) an d incorporates UNISDR’s Making Cities Resilient Local Urban Indicator Tool or Scorecard in its planning framework in order to assess possible areas for improvement. [3] Comprehensive Land Use Plan (CLUP), p. 19\n- It is also recommended to formulate a DRRM Plan that will include capability building programs aimed at enhancing both the comprehensive knowledge and specialized skills in climate chang e adaptation and disaster risk reduction and management. [4] Comprehensive Development Plan (CDP), p. 53\n\n_Extractive retrieval demo only. Verify against the cited page._",
+    "bullets": [
+      {
+        "text": "The City government has responded to thi s by the creation of CDRRMC and the corresponding DRRM Plan .",
+        "source_ids": [
+          1
+        ]
+      },
+      {
+        "text": "• The enhanced Makati DRRM Plan for 2019-2030 already integrates the Sendai Framework for Disaster Risk Reduction (SFDRR) an d incorporates UNISDR’s Making Cities Resilient Local Urban Indicator Tool or Scorecard in its planning framework in order to assess possible areas for improvement.",
+        "source_ids": [
+          3
+        ]
+      },
+      {
+        "text": "It is also recommended to formulate a DRRM Plan that will include capability building programs aimed at enhancing both the comprehensive knowledge and specialized skills in climate chang e adaptation and disaster risk reduction and management.",
+        "source_ids": [
+          4
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": 1,
+        "doc_id": "1380300000_02",
+        "filename": "1380300000_02.pdf",
+        "title": "Comprehensive Land Use Plan (CLUP)",
+        "classification": "Disaster Profile, DRRM Policies and Legal Framework",
+        "year": "2017",
+        "lgu": "Makati City",
+        "page": 59,
+        "snippet": "ge. The City government has responded to thi s by the creation of CDRRMC and the corresponding DRRM Plan . This Plan includes capability building programs aimed at enhancing both the comprehensive knowledge and specialized skills in climate change adaptation and disaster risk reduction and management. 4. A critical concern lies in the fact that problems associated with metropolitan areas defy political boundaries and require metro-wide solutions (e.g., traffic, flooding…",
+        "cited": true
+      },
+      {
+        "id": 2,
+        "doc_id": "1380300000_02",
+        "filename": "1380300000_02.pdf",
+        "title": "Comprehensive Land Use Plan (CLUP)",
+        "classification": "Disaster Profile, DRRM Policies and Legal Framework",
+        "year": "2017",
+        "lgu": "Makati City",
+        "page": 101,
+        "snippet": "nsportation • Health and Food • Communication and Governance Long Term Table 5-9: Sector-Specific Disaster Risk Reduction and Management Programs/Projects/Activities and Implementation Period Timeline Indicators (based on Makati City’s Enhanced DRRM Plan 2019-2030): • Short Term: 2019 – 2021 • Medium Term: up to 2024 • Long Term: up to 2030 Programs/Projects/Activities Implementation Period Administrative Services DRRM Capacity-Building Program • Knowledge and…",
+        "cited": false
+      },
+      {
+        "id": 3,
+        "doc_id": "1380300000_02",
+        "filename": "1380300000_02.pdf",
+        "title": "Comprehensive Land Use Plan (CLUP)",
+        "classification": "Disaster Profile, DRRM Policies and Legal Framework",
+        "year": "2017",
+        "lgu": "Makati City",
+        "page": 19,
+        "snippet": "…e creation of a new responsib le and sustainable economy; its citizens, productive, empowered and God-loving as stated in the Comprehensive Land Use Plan (CLUP). • The enhanced Makati DRRM Plan for 2019-2030 already integrates the Sendai Framework for Disaster Risk Reduction (SFDRR) an d incorporates UNISDR’s Making Cities Resilient Local Urban Indicator Tool or Scorecard in its planning framework in order to assess possible areas for improvement. • The Makati DRRM…",
+        "cited": true
+      },
+      {
+        "id": 4,
+        "doc_id": "1380300000_03",
+        "filename": "1380300000_03.pdf",
+        "title": "Comprehensive Development Plan (CDP)",
+        "classification": "DRRM Policies and Legal Framework",
+        "year": "2015-2023",
+        "lgu": "Makati City",
+        "page": 53,
+        "snippet": "…o develop new programs and projects that are necessary in responding to the imminent danger of climate change. This would include the creation of a DRRMO organizational structure responsible for disaster risk reduction and management (DRRM). It is also recommended to formulate a DRRM Plan that will include capability building programs aimed at enhancing both the comprehensive knowledge and specialized skills in climate chang e adaptation and disaster risk reduction and…",
+        "cited": true
+      },
+      {
+        "id": 5,
+        "doc_id": "1380300000_02",
+        "filename": "1380300000_02.pdf",
+        "title": "Comprehensive Land Use Plan (CLUP)",
+        "classification": "Disaster Profile, DRRM Policies and Legal Framework",
+        "year": "2017",
+        "lgu": "Makati City",
+        "page": 62,
+        "snippet": "Comprehensive Development Plan (2019–2025) of Makati City 4-53 | P a g e 6. There are no CSO representative in the LGU’s Anti -Drug Abuse Council (ADAC) 7. LDRRM fund utilization rate 8. Need for integrated DRRM Plan and CCA Plan (currently Makati has the DRRM Plan 2013-2019) 9. Lack of in-city relocation sites/areas 10. Concerns on provision of adequate housing units in the relocation sites 11. Absence of redevelopment plans for other disaster-prone barangays…",
+        "cited": false
+      }
+    ],
+    "scope": "Makati City",
+    "lgu": "Makati",
+    "lgu_psgc": "1380300000",
+    "language": "en",
+    "api_version": "1.0",
+    "telemetry": {
+      "timings_ms": {
+        "retrieval": 56.4,
+        "total_server": 56.8,
+        "other": 0.4
+      },
+      "calls": [],
+      "language": "English",
+      "retrieval": {
+        "search_terms": [
+          "drrm",
+          "disaster risk reduction",
+          "plans",
+          "plan",
+          "ordinances",
+          "ordinance"
+        ],
+        "pages_returned": 5,
+        "lgu_filter": "Makati",
+        "method": "SQLite FTS5 BM25 (LIKE fallback)"
+      },
+      "engine": "extractive",
+      "llm_skipped": "LLM toggled off for this request",
+      "token_totals": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "visible_output_tokens": 0,
+        "cached_prompt_tokens": 0,
+        "total_tokens": 0,
+        "cost_usd": 0
+      },
+      "llm_requested": false,
+      "llm_configured": true,
+      "config": {
+        "enabled": true,
+        "provider": "Groq",
+        "model": "openai/gpt-oss-120b",
+        "guard": true,
+        "guard_model": "meta-llama/llama-prompt-guard-2-86m",
+        "endpoint_host": "api.groq.com",
+        "rate_per_minute": 6,
+        "daily_cap": 300,
+        "max_tokens": 900,
+        "temperature": 0.1,
+        "reasoning_effort": "low",
+        "persona": "You are Katatagan, a calm, plain-spoken research assistant for local disaster-risk documents. Write for a city planner or barangay DRRM officer: concise, neutral, factual, no hype.",
+        "persona_name": "formal",
+        "personas": [
+          {
+            "name": "formal",
+            "label": "Research assistant (formal)"
+          },
+          {
+            "name": "kapitbahay",
+            "label": "Friendly neighbor (Kuya/Ate)"
+          },
+          {
+            "name": "explainer",
+            "label": "Smart friend who read the docs"
+          },
+          {
+            "name": "barangay",
+            "label": "Friendly barangay DRRM volunteer"
+          },
+          {
+            "name": "calm",
+            "label": "Calm guide"
+          }
+        ],
+        "pricing_configured": true,
+        "pricing_per_m": {
+          "input": 0.15,
+          "cached_input": 0.075,
+          "output": 0.6,
+          "guard": 0.04
+        }
+      },
+      "rate_limit": {
+        "minute_remaining": 4,
+        "per_minute": 6,
+        "daily_used": 2,
+        "daily_remaining": 298,
+        "daily_cap": 300
+      }
+    }
+  }
+}

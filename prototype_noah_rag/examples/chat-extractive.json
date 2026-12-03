@@ -1,0 +1,104 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/chat",
+    "body": {
+      "psgc": "1381300000",
+      "question": "What flood hazards are documented?",
+      "use_llm": false,
+      "telemetry": false
+    }
+  },
+  "status": 200,
+  "response": {
+    "mode": "extractive",
+    "answer": "Based on the indexed documents for **Quezon City**:\n\n- For these last two hazards, several barangays with high imp act for both flood and earthquake hazards intersect and compound to define the combined hotspot barangays. [1] Climate and Disaster Risk Assessment (CDRA), p. 230\n- Approach to Flood Risk Study Flood risk analysis involves the combination of 1) flood hazard information, which describes the likelihood and intensity of a flood event; 2) exposure information, which describes the distribution of people and elements ‘at-risk’ from a flood event; and 3) vulnerability information, which describes how the exposed elements would be affected when subject to a given intensity of flooding. [2] Climate and Disaster Risk Assessment (CDRA), p. 63\n- As explained earlier, the combined hotspot barangays (e.g., for both earthquake and flood) reflect both hazards, meaning that they have high vulnerability for both earthquake hazard and flood hazard. [3] Climate and Disaster Risk Assessment (CDRA), p. 234\n\n_Extractive retrieval demo only. Verify against the cited page._",
+    "bullets": [
+      {
+        "text": "For these last two hazards, several barangays with high imp act for both flood and earthquake hazards intersect and compound to define the combined hotspot barangays.",
+        "source_ids": [
+          1
+        ]
+      },
+      {
+        "text": "Approach to Flood Risk Study Flood risk analysis involves the combination of 1) flood hazard information, which describes the likelihood and intensity of a flood event; 2) exposure information, which describes the distribution of people and elements ‘at-risk’ from a flood event; and 3) vulnerability information, which describes how the exposed elements would be affected when subject to a given intensity of flooding.",
+        "source_ids": [
+          2
+        ]
+      },
+      {
+        "text": "As explained earlier, the combined hotspot barangays (e.g., for both earthquake and flood) reflect both hazards, meaning that they have high vulnerability for both earthquake hazard and flood hazard.",
+        "source_ids": [
+          3
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": 1,
+        "doc_id": "1381300000_23",
+        "filename": "1381300000_23.pdf",
+        "title": "Climate and Disaster Risk Assessment (CDRA)",
+        "classification": "Disaster Profile",
+        "year": "2022",
+        "lgu": "Quezon City",
+        "page": 230,
+        "snippet": "ed hazard hotspot. The exposures and vulnerabilities from multiple hazards must intersect and compound each other to represent a combined higher vulnerability, i.e., a large combined BVI number. This observation has implications on the consideration of landslide hazard. The landslide hazard concerns only a limited number of barangays that do not intersect with the flood and earthquake hazards in a significant way. Thus, in Quezon City the landslide hazard does not impa…",
+        "cited": true
+      },
+      {
+        "id": 2,
+        "doc_id": "1381300000_23",
+        "filename": "1381300000_23.pdf",
+        "title": "Climate and Disaster Risk Assessment (CDRA)",
+        "classification": "Disaster Profile",
+        "year": "2022",
+        "lgu": "Quezon City",
+        "page": 63,
+        "snippet": "…target objective is to inform data-driven and science-based barangay level and community level planning and preparedness efforts. 3.2. Approach to Flood Risk Study Flood risk analysis involves the combination of 1) flood hazard information, which describes the likelihood and intensity of a flood event; 2) exposure information, which describes the distribution of people and elements ‘at-risk’ from a flood event; and 3) vulnerability information, which describes how the e…",
+        "cited": true
+      },
+      {
+        "id": 3,
+        "doc_id": "1381300000_23",
+        "filename": "1381300000_23.pdf",
+        "title": "Climate and Disaster Risk Assessment (CDRA)",
+        "classification": "Disaster Profile",
+        "year": "2022",
+        "lgu": "Quezon City",
+        "page": 234,
+        "snippet": "…ese barangays are from the 50th to the 80th percentile of all the BVIs. The above criteria can vary slightly depending on the statistics for each hazard and the variability in the risk parameters between barangays as calculated in the climate and disaster risk assessment (CDRA). Note that the hotspot barangays for earthquake, flood and landslide are different since they are linked to different hazards. Barangays falling lower than 50th percentile are not considered to…",
+        "cited": true
+      },
+      {
+        "id": 4,
+        "doc_id": "1381300000_23",
+        "filename": "1381300000_23.pdf",
+        "title": "Climate and Disaster Risk Assessment (CDRA)",
+        "classification": "Disaster Profile",
+        "year": "2022",
+        "lgu": "Quezon City",
+        "page": 243,
+        "snippet": "…nd Disaster Risk Assessment of Quezon City, Philippines | 212 Copyright © EMI – December 2022 6.4.4. Combined Hotspot Barangays for Earthquake and Flood Hazards As explained earlier, the combined hotspot barangays indicate barangays where the impacts from multiple hazards cumulate to increase vulnerability. The exposures and vulnerabilities from multiple hazards must intersect and cumulate the value of the BVI to represent a combined high vulnerability. With this consi…",
+        "cited": false
+      },
+      {
+        "id": 5,
+        "doc_id": "1381300000_23",
+        "filename": "1381300000_23.pdf",
+        "title": "Climate and Disaster Risk Assessment (CDRA)",
+        "classification": "Disaster Profile",
+        "year": "2022",
+        "lgu": "Quezon City",
+        "page": 231,
+        "snippet": "…dicators representing these quantities, the BVI takes a comp rehensive view to the representation of both social and physical vulnerability for each hazard. The combined flood and earthquake index considers all 14 indicators. In the following section, each of the indicators for flood and earthquake hazards is provided and explained. 6.2. Flood and Earthquake Indicators The seven indicators used in the calculation of the BVI and determining the flood hotspot barangays are…",
+        "cited": false
+      }
+    ],
+    "scope": "Quezon City",
+    "lgu": "Quezon City",
+    "lgu_psgc": "1381300000",
+    "language": "en",
+    "api_version": "1.0"
+  }
+}

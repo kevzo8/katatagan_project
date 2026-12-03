@@ -1,0 +1,56 @@
+Issue ID,Issue Key,Summary,Issue Type,Status,Priority,Labels,Parent,Output File,Epic Name,Description,User Story,Functional Requirements,Nonfunctional Requirements,Implementation Approach,Acceptance Criteria
+8,,"T-01 - Research NOAH, UPRI, and DRRM source landscape",Task,Done,High,week-1 research sources,2,KATATAGAN-AI-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md,,"h3. Description
+Review the Katatagan deck and the official timeline. Research Project NOAH, UPRI, NOAH WebGIS, DROMIC, PAGASA, PHIVOLCS, and NDRRMC source categories. Identify candidate document sources, access constraints, and cost drivers.
+
+h3. Acceptance Criteria
+Source categories, constraints, and assumptions are documented in the architecture plan and ready for Week 2 review.",,,,,"Source categories, constraints, and assumptions are documented in the architecture plan and ready for Week 2 review."
+9,,"T-02 - Define scope, assumptions, limitations, and stakeholder questions",Task,Done,High,week-1 requirements scope,2,KATATAGAN-AI-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md,,"h3. Description
+Document the document-only rule, the WebGIS location-handoff interpretation, explicit exclusions, limitations, and assumptions. Draft the stakeholder questions needed before build, including pilot LGUs, mandatory document types, validation ownership, DROMIC privacy, language, latency, volume, and post-engagement ownership.
+
+h3. Acceptance Criteria
+Scope, exclusions, assumptions, and stakeholder questions are documented and ready for project-lead sign-off.",,,,,"Scope, exclusions, assumptions, and stakeholder questions are documented and ready for project-lead sign-off."
+10,,T-03 - Design the RAG ingestion and query pipelines,Task,Done,High,week-1 design rag,2,KATATAGAN-AI-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md,,"h3. Description
+Produce the end-to-end ingestion flow and query flow, including parsing, OCR fallback, normalization, metadata extraction, chunking, embedding, retrieval, reranking, prompt construction, answer generation, citation verification, and refusal.
+
+h3. Acceptance Criteria
+Ingestion and query flows are documented with failure paths, fallbacks, and the document-only rule.",,,,,"Ingestion and query flows are documented with failure paths, fallbacks, and the document-only rule."
+11,,T-04 - Define the document registry and chunk schemas,Task,Done,High,week-1 design data-model,3,KATATAGAN-AI-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md,,"h3. Description
+Define the document registry fields, versioning rules, location fields, access-control fields, chunk schema, chunk manifest, and the metadata needed for citations, filtering, audit, and reprocessing.
+
+h3. Acceptance Criteria
+Registry and chunk schemas are documented, versioned, and consistent with the S3 layout.",,,,,"Registry and chunk schemas are documented, versioned, and consistent with the S3 layout."
+12,,"T-05 - Design retrieval, prompt, citation, and refusal behavior",Task,Done,High,week-1 design retrieval,5,KATATAGAN-AI-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md,,"h3. Description
+Design hybrid retrieval with BM25 and vector search, reranking, location filters, prompt contracts, citation verification, unsupported-question refusal, and the answer schema.
+
+h3. Acceptance Criteria
+Retrieval, reranking, prompt, citation, and refusal behavior are documented with measurable quality rules.",,,,,"Retrieval, reranking, prompt, citation, and refusal behavior are documented with measurable quality rules."
+13,,T-06 - Design the AWS deployment architecture,Task,Done,High,week-1 design aws,7,KATATAGAN-COST-DEPLOYMENT-AND-TIMELINE-SUMMARY.md,,"h3. Description
+Produce the system context and deployment topology. Select the pilot stack: FastAPI on ECS Fargate, Aurora Serverless v2 PostgreSQL with pgvector and PostGIS, ElastiCache Redis, S3, CloudFront/WAF, Secrets Manager, and CloudWatch. Document the Bedrock option and the EC2/RDS alternatives.
+
+h3. Acceptance Criteria
+Deployment topology and AWS service map are documented, including Fargate, Aurora Serverless v2, pgvector, PostGIS, Redis, S3, and the Bedrock option.",,,,,"Deployment topology and AWS service map are documented, including Fargate, Aurora Serverless v2, pgvector, PostGIS, Redis, S3, and the Bedrock option."
+14,,T-07 - Build the cost model and local hardware comparison,Task,Done,High,week-1 cost research,7,KATATAGAN-COST-DEPLOYMENT-AND-TIMELINE-SUMMARY.md,,"h3. Description
+Build the pilot and nationwide cost model, including monthly OpEx, one-time CapEx, cost per query, cost per 1,000 queries, cost per 1,000 monthly active users, and USD/PHP conversion. Compare cloud APIs with local LLM hardware and document when local hardware makes sense.
+
+h3. Acceptance Criteria
+Cost summary includes monthly OpEx, one-time CapEx, unit economics, local hardware comparison, and cost controls.",,,,,"Cost summary includes monthly OpEx, one-time CapEx, unit economics, local hardware comparison, and cost controls."
+15,,T-08 - Design the S3 storage and ingestion layout,Task,Done,High,week-1 design storage,3,KATATAGAN-S3-STORAGE-LAYOUT.md,,"h3. Description
+Define the S3 buckets and prefixes for incoming, quarantine, raw, processed, manifests, evaluations, and reports. Define immutability, lifecycle, encryption, PII separation, and metadata ownership rules.
+
+h3. Acceptance Criteria
+S3 layout covers buckets, prefixes, lifecycle, encryption, PII separation, and access rules.",,,,,"S3 layout covers buckets, prefixes, lifecycle, encryption, PII separation, and access rules."
+16,,T-09 - Analyze the NOAH website tech stack and API surface,Task,Done,High,week-1 research integration,6,NOAH-WEBSITE-TECH-STACK-AND-INTEGRATION.md,,"h3. Description
+Inspect the public NOAH website and its shipped JavaScript bundles. Confirm the front-end framework, identify backend service hosts and API paths, and assess integration options. Angular is confirmed. Django is explicitly confirmed for the ULAP lightning relay and strongly indicated for the other services; {{noah-api.up.edu.ph}} could not be probed directly from the current network.
+
+h3. Acceptance Criteria
+The NOAH analysis documents Angular as confirmed, Django as confirmed for ULAP and strongly indicated elsewhere, the service map, and the integration options.",,,,,"The NOAH analysis documents Angular as confirmed, Django as confirmed for ULAP and strongly indicated elsewhere, the service map, and the integration options."
+17,,T-10 - Design location-aware retrieval and the WebGIS handoff,Task,Done,High,week-1 design location,4,NOAH-WEBSITE-TECH-STACK-AND-INTEGRATION.md,,"h3. Description
+Define the PSGC hierarchy, accepted location inputs, disambiguation rules, location-aware retrieval behavior, and WebGIS handoff options. Keep map data as display context and restrict it from becoming answer evidence.
+
+h3. Acceptance Criteria
+Location input, PSGC resolution, disambiguation, document filtering, and WebGIS handoff are documented, with map data kept as display-only.",,,,,"Location input, PSGC resolution, disambiguation, document filtering, and WebGIS handoff are documented, with map data kept as display-only."
+18,,T-11 - Write the NOAH integration analysis and interface contract,Task,Done,High,week-1 integration design,6,NOAH-WEBSITE-TECH-STACK-AND-INTEGRATION.md,,"h3. Description
+Write the NOAH integration analysis covering the confirmed Angular front end, the Django evidence, the backend service map, integration options, location payload, {{postMessage}} events, chat API contract, security controls, and phased plan.
+
+h3. Acceptance Criteria
+NOAH analysis includes evidence, integration options, location payload, postMessage events, chat API contract, risks, and acceptance criteria.",,,,,"NOAH analysis includes evidence, integration options, location payload, postMessage events, chat API contract, risks, and acceptance criteria."

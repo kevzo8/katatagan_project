@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/health",
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "ok": true,
+    "api_version": "1.0",
+    "llm": {
+      "enabled": true,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "guard": true,
+      "guard_model": "meta-llama/llama-prompt-guard-2-86m",
+      "endpoint_host": "api.groq.com",
+      "rate_per_minute": 6,
+      "daily_cap": 300,
+      "max_tokens": 900,
+      "temperature": 0.1,
+      "reasoning_effort": "low",
+      "persona": "You are Katatagan, a calm, plain-spoken research assistant for local disaster-risk documents. Write for a city planner or barangay DRRM officer: concise, neutral, factual, no hype.",
+      "persona_name": "formal",
+      "personas": [
+        {
+          "name": "formal",
+          "label": "Research assistant (formal)"
+        },
+        {
+          "name": "kapitbahay",
+          "label": "Friendly neighbor (Kuya/Ate)"
+        },
+        {
+          "name": "explainer",
+          "label": "Smart friend who read the docs"
+        },
+        {
+          "name": "barangay",
+          "label": "Friendly barangay DRRM volunteer"
+        },
+        {
+          "name": "calm",
+          "label": "Calm guide"
+        }
+      ],
+      "pricing_configured": true,
+      "pricing_per_m": {
+        "input": 0.15,
+        "cached_input": 0.075,
+        "output": 0.6,
+        "guard": 0.04
+      }
+    }
+  }
+}

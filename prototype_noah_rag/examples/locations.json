@@ -1,0 +1,192 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/locations",
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "locations": [
+      {
+        "lgu": "Caloocan",
+        "lgu_full": "Caloocan City",
+        "documents": 1,
+        "indexed_documents": 0,
+        "pages": 401,
+        "indexed_pages": 0,
+        "chunks": 0,
+        "not_fully_searchable": [
+          {
+            "title": "Ecological Profile (EP)",
+            "filename": "1380100000_01.pdf",
+            "status": "scanned_no_text",
+            "pages": 401,
+            "indexed_pages": 0,
+            "duplicate_of": null
+          }
+        ],
+        "psgc": "1380100000"
+      },
+      {
+        "lgu": "Makati",
+        "lgu_full": "Makati City",
+        "documents": 3,
+        "indexed_documents": 2,
+        "pages": 338,
+        "indexed_pages": 282,
+        "chunks": 649,
+        "not_fully_searchable": [
+          {
+            "title": "Annual Report 2022",
+            "filename": "1380300000_04.pdf",
+            "status": "scanned_no_text",
+            "pages": 56,
+            "indexed_pages": 0,
+            "duplicate_of": null
+          }
+        ],
+        "psgc": "1380300000"
+      },
+      {
+        "lgu": "Mandaluyong",
+        "lgu_full": "Mandaluyong City",
+        "documents": 5,
+        "indexed_documents": 4,
+        "pages": 898,
+        "indexed_pages": 644,
+        "chunks": 1310,
+        "not_fully_searchable": [
+          {
+            "title": "Ecological Profile (EP)",
+            "filename": "1380500000_05.pdf",
+            "status": "partial_text",
+            "pages": 182,
+            "indexed_pages": 180,
+            "duplicate_of": null
+          },
+          {
+            "title": "Comprehensive Land Use Plan (CLUP)",
+            "filename": "1380500000_06.pdf",
+            "status": "partial_text",
+            "pages": 122,
+            "indexed_pages": 101,
+            "duplicate_of": null
+          },
+          {
+            "title": "City Comprehensive Drainage Master Plan (CCDMP)",
+            "filename": "1380500000_07.pdf",
+            "status": "partial_text",
+            "pages": 395,
+            "indexed_pages": 225,
+            "duplicate_of": null
+          },
+          {
+            "title": "Ordinance No. 709, S-2018 (Green Building Regulations)",
+            "filename": "1380500000_08.pdf",
+            "status": "partial_text",
+            "pages": 144,
+            "indexed_pages": 138,
+            "duplicate_of": null
+          },
+          {
+            "title": "Ordinance No. 475, S-2011",
+            "filename": "1380500000_09.pdf",
+            "status": "scanned_no_text",
+            "pages": 55,
+            "indexed_pages": 0,
+            "duplicate_of": null
+          }
+        ],
+        "psgc": "1380500000"
+      },
+      {
+        "lgu": "Manila",
+        "lgu_full": "Manila City",
+        "documents": 1,
+        "indexed_documents": 1,
+        "pages": 524,
+        "indexed_pages": 524,
+        "chunks": 1082,
+        "not_fully_searchable": [],
+        "psgc": "1380600000"
+      },
+      {
+        "lgu": "Marikina",
+        "lgu_full": "Marikina City",
+        "documents": 2,
+        "indexed_documents": 2,
+        "pages": 97,
+        "indexed_pages": 95,
+        "chunks": 273,
+        "not_fully_searchable": [
+          {
+            "title": "Ecological Profile (EP)",
+            "filename": "1380700000_11.pdf",
+            "status": "partial_text",
+            "pages": 89,
+            "indexed_pages": 87,
+            "duplicate_of": null
+          }
+        ],
+        "psgc": "1380700000"
+      },
+      {
+        "lgu": "Navotas",
+        "lgu_full": "Navotas City",
+        "documents": 8,
+        "indexed_documents": 7,
+        "pages": 285,
+        "indexed_pages": 271,
+        "chunks": 491,
+        "not_fully_searchable": [
+          {
+            "title": "CLUP 2016-2025 - Existing Land Use Profile (duplicate)",
+            "filename": "1380900000_17.pdf",
+            "status": "duplicate",
+            "pages": 14,
+            "indexed_pages": 0,
+            "duplicate_of": "1380900000_13"
+          }
+        ],
+        "psgc": "1380900000"
+      },
+      {
+        "lgu": "Parañaque",
+        "lgu_full": "Parañaque City",
+        "documents": 1,
+        "indexed_documents": 1,
+        "pages": 427,
+        "indexed_pages": 427,
+        "chunks": 1114,
+        "not_fully_searchable": [],
+        "psgc": "1381000000"
+      },
+      {
+        "lgu": "Quezon City",
+        "lgu_full": "Quezon City",
+        "documents": 3,
+        "indexed_documents": 3,
+        "pages": 762,
+        "indexed_pages": 651,
+        "chunks": 1673,
+        "not_fully_searchable": [
+          {
+            "title": "Ecological Profile (EP)",
+            "filename": "1381300000_22.pdf",
+            "status": "partial_text",
+            "pages": 408,
+            "indexed_pages": 297,
+            "duplicate_of": null
+          }
+        ],
+        "psgc": "1381300000"
+      }
+    ],
+    "totals": {
+      "documents": 24,
+      "indexed_documents": 20,
+      "pages": 3732,
+      "indexed_pages": 2894
+    }
+  }
+}
